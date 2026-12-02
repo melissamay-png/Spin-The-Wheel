@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spin the Wheel: Module 3 Reflection</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #dce8f5;
+      --ink: #2b3a4a;
+      --cream: #fff9f2;
+      --teal: #5e9a8c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', system-ui, sans-serif;
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (min-width: 860px) {
+      main { grid-template-columns: 1fr 1fr; padding-top: 72px; }
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(48px, 9vw, 96px);
+      line-height: 0.95;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .sub { margin: 0; font-size: 20px; max-width: 28ch; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+    .wheel-wrap { position: relative; padding-top: 24px; }
+    .pointer {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 2;
+      width: 0; height: 0;
+      border-left: 12px solid transparent; border-right: 12px solid transparent;
+      border-top: 20px solid var(--ink);
+    }
+    #wheel {
+      display: block;
+      width: min(420px, 88vw);
+      height: min(420px, 88vw);
+      border-radius: 50%;
+      transition: transform 0s;
+    }
+    #wheel.spinning { transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+    #spin {
+      font: 700 22px 'DM Sans', sans-serif;
+      color: var(--teal);
+      background: var(--cream);
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 44px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(43, 58, 74, 0.18);
+    }
+    #spin:disabled { opacity: 0.5; cursor: default; }
+    #spin:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    #result {
+      width: 100%;
+      max-width: 520px;
+      min-height: 120px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--cream);
+      text-align: left;
+    }
+    #result h2 { margin: 0 0 8px; font-size: 24px; }
+    #result p { margin: 0; font-size: 18px; line-height: 1.5; }
+    #result .hint { color: #5b6b7b; }
+    details { width: 100%; max-width: 520px; font-size: 16px; line-height: 1.5; }
+    summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+    details h3 { margin: 16px 0 4px; font-size: 17px; }
+    details p { margin: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      #wheel.spinning { transition-duration: 0.01s; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Spin the Wheel</h1>
+      <p class="sub">My Module 3 reflection. Spin to see an answer.</p>
+    </header>
+
+    <div class="stage">
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="840" height="840" role="img" aria-label="Wheel with five slices labelled Question 1 to Question 5"></canvas>
+      </div>
+      <button id="spin" type="button">Spin!</button>
+      <div id="result" aria-live="polite">
+        <p class="hint">Press Spin! to land on a question.</p>
+      </div>
+      <details>
+        <summary>Read all five answers</summary>
+        <div id="all"></div>
+      </details>
+    </div>
+  </main>
+
+  <script>
+    const ITEMS = [
+      { q: 'Question 1', a: 'I chose Digital Literacy. For my learning activity, Emerging Technologies and Tools in Your Industry, I researched Power BI, Microsoft Copilot, and Claude, and wrote a competency statement about how I use Copilot at my co-op.' },
+      { q: 'Question 2', a: 'I realized that AI tools like Copilot help my work instead of getting in the way. At my co-op they make things run more smoothly, so I can focus on giving better service. In my workplace and community, I will support others to the best of my ability, help train people, and be patient with them as they learn.' },
+      { q: 'Question 3', a: 'Communication is the competency I developed the most. Working with people from different departments taught me new ways to help them, and I am more confident saying \u201CI do not know\u201D instead of pretending I understand. In supply chain, that honesty builds trust with every team.' },
+      { q: 'Question 4', a: 'I stepped outside my comfort zone when I helped the finance team with billing. Because I work in shipping and receiving, I can see where things go. When finance did not know what a payment was, it was usually a shipment, so I found out what it was, who it was for, and where it went, whether internal or external. I learned to be more creative in how I help, because some moments cannot be trained for, and we have to adapt and stay nimble.' },
+      { q: 'Question 5', a: 'I want to keep developing Initiative & Entrepreneurial Mindset and Leadership. For Initiative, I will suggest one improvement each month, such as a better way to organize inventory. For Leadership, I will offer to teach a coworker a task I have learned, like laptop grading, and take one small task from start to finish.' }
+    ];
+    const COLORS = ['#8FB8ED', '#F4A6A6', '#C7D66D', '#E9A38F', '#F3D27A'];
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spin');
+    const result = document.getElementById('result');
+    let rotation = 0;
+    let spinning = false;
+
+    function drawWheel() {
+      const size = canvas.width, c = size / 2, r = c - 6;
+      const arc = (Math.PI * 2) / ITEMS.length;
+      ctx.clearRect(0, 0, size, size);
+      ITEMS.forEach((item, i) => {
+        const start = i * arc;
+        ctx.beginPath();
+        ctx.moveTo(c, c);
+        ctx.arc(c, c, r, start, start + arc);
+        ctx.closePath();
+        ctx.fillStyle = COLORS[i % COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(c, c);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#2b3a4a';
+        ctx.font = "700 44px 'DM Sans', sans-serif";
+        ctx.fillText(item.q, r - 24, 0);
+        ctx.restore();
+      });
+    }
+
+    function showResult(index) {
+      result.innerHTML = '';
+      const h = document.createElement('h2');
+      h.textContent = ITEMS[index].q;
+      const p = document.createElement('p');
+      p.textContent = ITEMS[index].a;
+      result.append(h, p);
+    }
+
+    spinBtn.addEventListener('click', () => {
+      if (spinning) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      rotation += (5 + Math.random() * 3) * 360 + Math.random() * 360;
+      canvas.classList.add('spinning');
+      canvas.style.transform = 'rotate(' + rotation + 'deg)';
+      setTimeout(() => {
+        canvas.classList.remove('spinning');
+        const normalized = ((rotation % 360) + 360) % 360;
+        const topAngle = (270 - normalized + 360) % 360;
+        const index = Math.floor(topAngle / (360 / ITEMS.length)) % ITEMS.length;
+        showResult(index);
+        spinning = false;
+        spinBtn.disabled = false;
+      }, 4100);
+    });
+
+    const all = document.getElementById('all');
+    ITEMS.forEach(item => {
+      const h = document.createElement('h3');
+      h.textContent = item.q;
+      const p = document.createElement('p');
+      p.textContent = item.a;
+      all.append(h, p);
+    });
+
+    drawWheel();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+  </script>
+</body>
+</html>
