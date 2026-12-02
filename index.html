@@ -10,7 +10,7 @@
       --bg: #dce8f5;
       --ink: #2b3a4a;
       --cream: #fff9f2;
-      --teal: #C7D66D;
+      --accent: #9a9acb;
     }
     * { box-sizing: border-box; }
     body {
@@ -59,7 +59,7 @@
     #wheel.spinning { transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
     #spin {
       font: 700 22px 'DM Sans', sans-serif;
-      color: var(--teal);
+      color: var(--accent);
       background: var(--cream);
       border: 0;
       border-radius: 999px;
@@ -115,13 +115,13 @@
 
   <script>
     const ITEMS = [
-      { q: 'Question 1', a: 'I chose Digital Literacy. For my learning activity, Emerging Technologies and Tools in Your Industry, I researched Power BI, Microsoft Copilot, and Claude. Used Microsoft Copilot to draft emails and organize inventory, making information easier to find and organize.' },
-      { q: 'Question 2', a: 'I realized that AI tools like Copilot help my work instead of getting in the way. At my co-op they make things run more smoothly, so I can focus on giving better service. In my workplace and community, I will support others to the best of my ability, help train people, and be patient with them as they learn.' },
-      { q: 'Question 3', a: 'Communication is the competency I developed the most. Working with people from different departments taught me new ways to help them, and I am more confident saying \u201CI do not know\u201D instead of pretending I understand. In supply chain, that honesty builds trust with every team.' },
-      { q: 'Question 4', a: 'I stepped outside my comfort zone when I helped the finance team with billing. Because I work in shipping and receiving, I can see where things go. When finance did not know what a payment was, it was usually a shipment, so I found out what it was, who it was for, and where it went, whether internal or external. I learned to be more creative in how I help, because some moments cannot be trained for, and we have to adapt and stay nimble.' },
-      { q: 'Question 5', a: 'I want to keep developing Initiative & Entrepreneurial Mindset and Leadership. For Initiative, I will suggest one improvement each month, such as a better way to organize inventory. For Leadership, I will offer to teach a coworker a task I have learned, like laptop grading, and take one small task from start to finish.' }
+      { q: 'Question 1', a: 'I chose Digital Literacy. For my learning activity, Emerging Technologies and Tools in Your Industry, I researched Power BI, Microsoft Copilot, and Claude. Used Microsoft Copilot to clean data and make a dashboard, and used Claude to help turn that into a clear presentation. This gave me a simple, repeatable way to work with data and share useful results.' },
+      { q: 'Question 2', a: 'I realized that AI tools like Copilot help my work instead of getting in the way. At my co-op they make things run more smoothly, so I can focus on giving better service.' },
+      { q: 'Question 3', a: 'Communication is the competency I developed the most. Working with people from different departments taught me new ways to help them, and I am more confident saying “I understand” or asking a clear question.' },
+      { q: 'Question 4', a: 'I stepped outside my comfort zone when I helped the finance team with billing. Because I work in shipping and receiving, I can see where things go. When finance did not know which bills matched, I shared my experience and helped connect the information.' },
+      { q: 'Question 5', a: 'I want to keep developing Initiative & Entrepreneurial Mindset and Leadership. For Initiative, I will suggest one improvement each month, such as a better way to organize work. For Leadership, I will ask to help with a small project and check in with the team as it moves forward.' }
     ];
-    const COLORS = ['#8FB8ED', '#F4A6A6', '#C7D66D', '#E9A38F', '#F3D27A'];
+    const COLORS = ['#A8C7E8', '#F4B8C1', '#C5B3E6', '#F2C2A0', '#F5D79A'];
 
     const canvas = document.getElementById('wheel');
     const ctx = canvas.getContext('2d');
